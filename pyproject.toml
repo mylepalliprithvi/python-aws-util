@@ -1,0 +1,21 @@
+[project]
+name = "python-aws-util"
+version = "1.0.0"
+description = "AWS Util in Python"
+readme = "README.md"
+authors = [
+    { name = "Mylepalli Prithvi", email = "prithvi.mylepalli@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "boto3>=1.45.10",
+    "boto3-stubs>=1.45.10",
+    "botocore>=1.45.10",
+]
+
+[project.scripts]
+python-aws-util = "python_aws_util:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
