@@ -1,0 +1,66 @@
+name: CI/CD Pipeline
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Install dependencies
+        run: uv sync --locked --all-extras --dev
+
+      - name: Pick version
+        id: version
+        run: |
+          VERSION=$(uv version --short)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Build package
+        run: uv build
+
+      - name: Upload build
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist-${{ steps.version.outputs.version }}
+          path: dist/
+
+  release:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download build
+        uses: actions/download-artifact@v8
+        with:
+          name: dist-${{ needs.build.outputs.version }}
+          path: dist/
+
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: v${{ needs.build.outputs.version }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "$TAG already released, skipping"
+          else
+            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --generate-notes
+          fi

@@ -1,0 +1,12 @@
+import boto3
+from typing import Any
+import json
+class SQSUtil:
+    def __init__(self):
+        self.sqsutil = boto3.client('sqs')
+
+    def drop_message_into_queue(self,queue_name : str, message : dict[str,Any]):
+        self.sqsutil.send_message(QueueUrl=self.sqsutil.get_queue_url(QueueName=queue_name,MessageBody=json.dumps(message)))
+
+    def get_queue_url(self,queue_name : str) -> str:
+        return self.sqsutil.get_queue_url(QueueName=queue_name)
