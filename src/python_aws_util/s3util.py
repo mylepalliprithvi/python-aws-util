@@ -15,7 +15,7 @@ class S3Util:
     def list_objects(self, bucket_name : str,prefix: str = "")->list[dict]:
         paginator = self.s3client.get_paginator('list_objects_v2')
         return [
-            object for page in paginator.paginate(Bucke=bucket_name,Prefix=prefix)
+            object for page in paginator.paginate(Bucket=bucket_name,Prefix=prefix)
             for object in page.get('Contents',[])
         ]
 
