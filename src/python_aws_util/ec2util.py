@@ -18,6 +18,5 @@ class EC2Util:
         paginator = self.elbv2.get_paginator('describe_load_balancers')
         return [
             lb for page in paginator.paginate()
-            for reservation in page['Reservations']
-            for lb in reservation['LoadBalancers']
+            for lb in page['LoadBalancers']
         ]
